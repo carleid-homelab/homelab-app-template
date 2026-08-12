@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: APP_NAME
+  labels:
+    app.kubernetes.io/name: APP_NAME
+  # Uncomment to publish this Service through the Cloudflare tunnel.
+  # homelab-operator watches for this annotation and maintains the matching
+  # cloudflared ingress rule. Leave it commented for services that should stay
+  # reachable only from inside the cluster.
+  # annotations:
+  #   homelab.carleid.dev/domain: APP_NAME.carleid.dev
+spec:
+  selector:
+    app.kubernetes.io/name: APP_NAME
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80

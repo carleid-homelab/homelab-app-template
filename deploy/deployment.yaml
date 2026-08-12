@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: APP_NAME
+  labels:
+    app.kubernetes.io/name: APP_NAME
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: APP_NAME
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: APP_NAME
+    spec:
+      containers:
+        - name: app
+          # CI rewrites this tag to the built commit's SHA and publishes the
+          # result to the deploy branch. ArgoCD syncs that branch, so the tag
+          # here is only a placeholder for the first build.
+          image: ghcr.io/carleid-homelab/APP_NAME:latest
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
